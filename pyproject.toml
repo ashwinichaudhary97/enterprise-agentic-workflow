@@ -1,0 +1,24 @@
+[project]
+name = "enterprise-agentic-workflow"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "gradio>=6.34.0",
+    "langchain>=1.7.1",
+    "langchain-openai>=1.8.11",
+    "langgraph>=1.3.6",
+    "langgraph-checkpoint-sqlite>=3.2.0",
+    "langsmith>=0.18.3",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.5",
+    "tau2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.uv.sources]
+tau2 = { git = "https://github.com/amazon-agi/tau2-bench-verified.git", rev = "864350a8971a8f8ee9e7b8472e2edc380a806b0c" }

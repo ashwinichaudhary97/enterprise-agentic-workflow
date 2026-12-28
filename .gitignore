@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local files
+*.log
+*.sqlite3
+*.db
+.cache/
+.DS_Store
+Thumbs.db
+
+runtime/
+
+# Local runtime and credentials
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+runtime/
+logs/
+*.log
+*.sqlite*
+*.db
+/results/
+
+# Local experimental implementations
+/agents/adaptive_agent.py
+/agents/deepseek_agent.py
+/agents/deepseek_extended_agent.py
+/agents/focused_agent.py
+/agents/high_reasoning_agent.py
+/agents/objective_agent.py
+/agents/objective_recovered_agent.py
+/agents/objective_review.py
+/agents/objectives.py
+/agents/planning_agent.py
+/evaluate_adaptive.py
+/evaluate_deepseek.py
+/evaluate_deepseek_extended.py
+/evaluate_e01.py
+/evaluate_e02_planning.py
+/evaluate_focused.py
+/evaluate_high_reasoning.py
+/evaluate_objective.py
+/evaluate_objective_recovered.py
+/evaluate_verified.py
+/tests/test_adaptive_agent.py
+/tests/test_focused_agent.py
+/tests/test_objective_agent.py
+/tests/test_objective_recovered.py
+/tests/test_objectives.py
