@@ -1,0 +1,172 @@
+{
+  "experiment": "E03_RECOVERED",
+  "architecture": "Verified stateful agent with autonomous recovery",
+  "agent_model": "openai/gpt-oss-120b",
+  "simulator_model": "openai/gpt-oss-120b",
+  "splits": {
+    "feasibility": {
+      "planned": 5,
+      "evaluated": 5,
+      "passed": 4,
+      "failed": 1,
+      "operational_success": 0.8,
+      "evaluated_success": 0.8,
+      "coverage": 1.0,
+      "average_duration_seconds": 26.875387120060623,
+      "task_rewards": {
+        "88": 1.0,
+        "2": 1.0,
+        "44": 1.0,
+        "109": 0.0,
+        "107": 1.0
+      },
+      "failure_components": {
+        "109": {
+          "reward": 0.0,
+          "database": 0.0,
+          "communication": 1.0,
+          "action": null
+        }
+      },
+      "telemetry_records": 62,
+      "prerequisite_reads": 1,
+      "autonomous_discovery_reads": 18,
+      "verification_rejections": 0
+    },
+    "development": {
+      "planned": 20,
+      "evaluated": 20,
+      "passed": 13,
+      "failed": 7,
+      "operational_success": 0.65,
+      "evaluated_success": 0.65,
+      "coverage": 1.0,
+      "average_duration_seconds": 35.72581431507133,
+      "task_rewards": {
+        "80": 1.0,
+        "95": 1.0,
+        "81": 1.0,
+        "57": 1.0,
+        "48": 1.0,
+        "15": 1.0,
+        "87": 0.0,
+        "78": 1.0,
+        "34": 0.0,
+        "72": 0.0,
+        "31": 0.0,
+        "66": 1.0,
+        "7": 1.0,
+        "89": 1.0,
+        "20": 0.0,
+        "21": 0.0,
+        "50": 1.0,
+        "69": 1.0,
+        "10": 1.0,
+        "76": 0.0
+      },
+      "failure_components": {
+        "87": {
+          "reward": 0.0,
+          "database": 0.0,
+          "communication": 1.0,
+          "action": null
+        },
+        "34": {
+          "reward": 0.0,
+          "database": 1.0,
+          "communication": 0.0,
+          "action": null
+        },
+        "72": {
+          "reward": 0.0,
+          "database": 0.0,
+          "communication": 1.0,
+          "action": null
+        },
+        "31": {
+          "reward": 0.0,
+          "database": 0.0,
+          "communication": 1.0,
+          "action": null
+        },
+        "20": {
+          "reward": 0.0,
+          "database": 0.0,
+          "communication": 1.0,
+          "action": null
+        },
+        "21": {
+          "reward": 0.0,
+          "database": 0.0,
+          "communication": 0.0,
+          "action": null
+        },
+        "76": {
+          "reward": 0.0,
+          "database": 0.0,
+          "communication": 1.0,
+          "action": null
+        }
+      },
+      "telemetry_records": 243,
+      "prerequisite_reads": 6,
+      "autonomous_discovery_reads": 64,
+      "verification_rejections": 0
+    }
+  },
+  "checksums": {
+    "agents/baseline.py": "f04a2936925eb9291974b44310b77b15e2bbe38d81c7696f6d289e170c025a6e",
+    "agents/deepseek_agent.py": "4bcfcac2df10bcd1785ec27dba9cf7365995cac9df7b0792f7bd4b8c7ba91871",
+    "agents/deepseek_extended_agent.py": "d4124453a1d1aed1c88c730d56157d3536b7b5f06989e77c8350cabc53796fba",
+    "agents/graph_agent.py": "250457b4b5432a5c15b6c383e745e5e720dc06762d2f03798312c5852c40e6b6",
+    "agents/high_reasoning_agent.py": "dcbe13766ef7e23be6c87f93ea6e5a1cb7f4cb114e259e11b6f98d78d26ebc68",
+    "agents/observations.py": "db5e5db8643be3d46f609f3a93a7cc4abb4b62b8fa66834936c5998f87ee9d4a",
+    "agents/planner.py": "1dee666ce5d002bb56a2d352fba7fe899ea206bfb53b5c9cf75033c54f0d127a",
+    "agents/planning_agent.py": "c2245586c1a5e6c9af001a2612785c476e637ec48c66cfb3f0bbf786168c16b4",
+    "agents/policy_verification.py": "0df2c12f8e2368a7607e65cb4a32e224b4909575035610970ab2bc7c1e43b501",
+    "agents/recovered_agent.py": "0c76a013db6be3f4948d6d8855b5662d87a28a38a3bca73946fee1776983800b",
+    "agents/recovery.py": "83d9880c3660d399d991da23d729b66e2438af223b69363f2056adf62f8c7907",
+    "agents/replanning.py": "fae9b4856f87b3b6ebf1a24175fc07034124ea141ee8ebc1469a4b8dd4831b2b",
+    "agents/tool_validation.py": "61c1fcb3a07bef4fdc7e7af0e74b0f82ae58274aee853cd130d890dc9e8640ba",
+    "agents/verification.py": "f1225eaceba1270ba3f7586e1e87b674b251e936b0dd92b32aa01c237e2e7e8e",
+    "agents/verified_agent.py": "d8f15c77b8765ca093b1582afd05f5a25817f05d2a0742ed01d78a0b8d6787ad",
+    "agents/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests/test_observations.py": "7f3b421524076f5034c5539f7b1d39058e2d825cca8775a8f79c4b1de456b9d1",
+    "tests/test_policy_verification.py": "0a85c214ec44658d647e91fed9e6ae872c19cc7168f61940fd2936191fe1ffa8",
+    "tests/test_recovered_agent.py": "bcbf837c385070f0fe5f38c8a3c8ed0d192538d3f1a31482cc868a133ee99719",
+    "tests/test_recovery.py": "eda2be26ba1e2e119d6c50a31ae4f52a9fa292dff16b375a0d53445f24ba9f65",
+    "tests/test_replanning.py": "2e5a4a2b2e5eb8126ac2ed521cca4448f8d6f40daa79ad317443baa520b3aa2b",
+    "tests/test_tool_validation.py": "64ec3c4cc36b02ea76674f8fa15bece446178f7607bf8b2cf5803e4979bf7356",
+    "tests/test_verification.py": "399c5e519fef65515e093e826866a1c63cf10a63555b688127a6ee2a9f8e444a",
+    "tests/test_verified_agent.py": "98e39bc23bd6ebc0e8b6a4ebfeae874b29e7835fb194dd1323b993007eafe109",
+    "results/e03_recovered/development/10.json": "913925d708895e534b9782c7e4242a855c4e8b8c313fae92c359678129975bac",
+    "results/e03_recovered/development/15.json": "bd2b32f4a68342e3f5c36133398154b174b0c436555ff5da7a95ec4c9003d2b5",
+    "results/e03_recovered/development/20.json": "d3cfca4ae9e4f2e43b17530863dfd6433b2a606792e3583850ab1c4416eef598",
+    "results/e03_recovered/development/21.json": "91d25b178305386dfb50822b1da01abbaa02d38e2bdc1d33ce657660cd0262d4",
+    "results/e03_recovered/development/31.json": "a1830451268577ef3057f48c8bab9ede5ed450d580487db80fa0a67150dc4f8d",
+    "results/e03_recovered/development/34.json": "39474c635f3b5afda979252b63b2163c840b1d4f99f4167b20845240629e0495",
+    "results/e03_recovered/development/48.json": "17e2f307b1c659d41c1131460cdbff242cd1835716f03720170ac78674cd3baf",
+    "results/e03_recovered/development/50.json": "cfab9979296807125076f929efb678097584af5fcd7587174ec14a985b421d06",
+    "results/e03_recovered/development/57.json": "7166fb509f300ff453ec557570393cb998878a8ce49525e9b8e207b5135c0d55",
+    "results/e03_recovered/development/66.json": "2d2eeac0de9e09e32c49dd6de20c5c2bcd36b5112b024e15a3c051f17a7afcf8",
+    "results/e03_recovered/development/69.json": "7951e49753a41dcdb73b32f7c89920893e23b3616eb095a3c0ee47cd746fb29f",
+    "results/e03_recovered/development/7.json": "544e981e6a7a78839c97136b8397c752966fc881a1a8c8fbfb5cc9f313014e69",
+    "results/e03_recovered/development/72.json": "c391655812eb1672cf0ff4f94fd07b1cd2db986c1557bd3b8c4d254c77272ca4",
+    "results/e03_recovered/development/76.json": "5e0520e9b45f6ad18a740c1e34dde60b85bce0be292ca9fdf0bdcabe13149cfd",
+    "results/e03_recovered/development/78.json": "a2743b8d97085f61fcc6991d7528054c1ffc14864bdef1c33084e3588c77cbdd",
+    "results/e03_recovered/development/80.json": "c4fc765230abeee3748d8f08fc3cd32ab5979a769661a8cf90b3ee7e575cea15",
+    "results/e03_recovered/development/81.json": "0218925c3cae3d8a7f35a3a65a3c4ddac035ebddd4a0b022f6bd962f7ec07110",
+    "results/e03_recovered/development/87.json": "2281d891c259846f5ca6ef977dbb0fcc4d99f9511532a0296940615442f4b547",
+    "results/e03_recovered/development/89.json": "0e564f84100a1e3ac8d291dc1abc3f9e063c89d64dce4766f5bdf34f02fd229b",
+    "results/e03_recovered/development/95.json": "01e11d1bb01dde7e995198c609f90a59b3cf655a1e54c6cd52807bde65d7f8a4",
+    "results/e03_recovered/feasibility/107.json": "996f1b1d25267c08c982b8dfeff2f97323dfe61354215980aa207efad20b3316",
+    "results/e03_recovered/feasibility/109.json": "ad45a16da3ae835aea870bc3b96318713478a457736c0085f993b45281f19f9d",
+    "results/e03_recovered/feasibility/2.json": "5f908a1e825e6e285eaa1db513a1eaeaf3357df5920051bae0fec1c97bbe6221",
+    "results/e03_recovered/feasibility/44.json": "19f8575f9d80bf7ea2303c463be6b4aa0e597698f280452d3e20eded931ee5de",
+    "results/e03_recovered/feasibility/88.json": "4c09742ef53078b647131fab358ad7c9898c2f51c3b3283c5cc43b2d941be0d4",
+    "evaluate_recovered.py": "81a6ec327e0a7491e33a6c88f213c995bc2215eccb7b2052c9bcddda1e1cd3a9",
+    "benchmark/splits.json": "c00fed25974e5490c6f3332fc4c73bba354a03f438870de3628efe675d4c7f6a",
+    "pyproject.toml": "6f46e6fa2d86ae52b2207e15d189ad9fb7ac2c9227246e903aac5ff749481778",
+    "uv.lock": "9568a10e40919e4318daaa043227411acceaf4431fc6f69fd8705806e3c55d20"
+  }
+}
