@@ -1,0 +1,112 @@
+"""Native Hugging Face Gradio Space entry point."""
+
+import os
+import subprocess
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from loguru import logger
+
+REVISION = "864350a8971a8f8ee9e7b8472e2edc380a806b0c"
+UPSTREAM = "https://github.com/amazon-agi/tau2-bench-verified.git"
+
+
+def launch_space(benchmark_directory):
+
+    os.environ["TAU2_DATA_DIR"] = str(
+        benchmark_directory / "data"
+    )
+
+    os.environ["DEMO_HOST"] = "0.0.0.0"
+
+    defaults = {
+        "DEMO_PORT": "7860",
+        "DEMO_LIVE_ENABLED": "0",
+        "DEMO_MAX_REQUESTS": "12",
+        "QUBRID_MODEL": "openai/gpt-oss-120b",
+        "QUBRID_BASE_URL": "https://api.qubrid.com/api/v1",
+        "GRADIO_ANALYTICS_ENABLED": "False",
+        "LANGSMITH_TRACING": "false",
+        "LANGCHAIN_TRACING_V2": "false",
+        "MPLBACKEND": "Agg",
+    }
+
+    for key, value in defaults.items():
+        os.environ.setdefault(key, value)
+
+    logger.disable("tau2")
+
+    import gradio as gr
+    from app import build_app, CSS
+
+    build_app().launch(
+        server_name="0.0.0.0",
+        server_port=7860,
+        share=False,
+        inbrowser=False,
+        theme=gr.themes.Soft(
+            primary_hue="teal",
+            neutral_hue="slate",
+        ),
+        css=CSS,
+        footer_links=["gradio"],
+    )
+
+
+def main():
+
+    with TemporaryDirectory(
+        prefix="verified_benchmark_"
+    ) as directory:
+
+        benchmark = Path(directory)
+
+        subprocess.run(
+            ["git", "init", directory],
+            check=True,
+            timeout=30,
+        )
+
+        subprocess.run(
+            ["git", "-C", directory,
+             "remote", "add", "origin", UPSTREAM],
+            check=True,
+            timeout=30,
+        )
+
+        subprocess.run(
+            ["git", "-C", directory,
+             "fetch", "--depth=1", "origin", REVISION],
+            check=True,
+            timeout=300,
+        )
+
+        subprocess.run(
+            ["git", "-C", directory,
+             "checkout", "--detach", "FETCH_HEAD"],
+            check=True,
+            timeout=60,
+        )
+
+        actual = subprocess.check_output(
+            ["git", "-C", directory, "rev-parse", "HEAD"],
+            text=True,
+        ).strip()
+
+        if actual != REVISION:
+            raise RuntimeError(
+                "Benchmark revision mismatch."
+            )
+
+        if not (benchmark / "data").is_dir():
+            raise RuntimeError(
+                "Benchmark data directory missing."
+            )
+
+        print("Pinned benchmark data: VERIFIED", flush=True)
+
+        launch_space(benchmark)
+
+
+if __name__ == "__main__":
+    main()
