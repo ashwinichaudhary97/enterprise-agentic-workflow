@@ -7,6 +7,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/ashwinichaudhary97/enterprise-agentic-workflow/actions/workflows/ci.yml"><img src="https://github.com/ashwinichaudhary97/enterprise-agentic-workflow/actions/workflows/ci.yml/badge.svg?branch=main" alt="Continuous Integration"></a>
   <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/LangChain-Orchestration-1C3C3C?style=flat-square" alt="LangChain">
   <img src="https://img.shields.io/badge/LangGraph-Stateful_Agents-2E8555?style=flat-square" alt="LangGraph">
