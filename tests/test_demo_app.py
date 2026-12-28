@@ -105,3 +105,47 @@ def test_gradio_build():
 
     assert application is not None
     assert application.get_config_file()["components"]
+
+
+def test_access_code_rejection():
+    factory = Mock()
+
+    controller = DemoController(
+        live_enabled=True,
+        access_code="private-test-code",
+        session_factory=factory,
+    )
+
+    result = controller.submit(
+        "Check order", [], "test", "incorrect"
+    )
+
+    assert result[3] == "Access denied."
+    assert controller.requests_used == 0
+    factory.assert_not_called()
+
+
+def test_public_live_mode_fails_closed(monkeypatch):
+    from app import resolve_live_config
+
+    monkeypatch.delenv("QUBRID_API_KEY", raising=False)
+
+    assert not resolve_live_config(
+        True, "0.0.0.0", "long-test-access-code"
+    )
+
+    monkeypatch.setenv(
+        "QUBRID_API_KEY", "offline-placeholder"
+    )
+
+    assert not resolve_live_config(
+        True, "0.0.0.0", ""
+    )
+
+    assert not resolve_live_config(
+        True, "0.0.0.0", "short"
+    )
+
+    assert resolve_live_config(
+        True, "0.0.0.0", "long-test-access-code"
+    )

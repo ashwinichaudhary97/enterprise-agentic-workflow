@@ -1,6 +1,7 @@
 """Interactive demonstration of the evaluated E03 retail agent."""
 
 import json
+from hmac import compare_digest
 import os
 from pathlib import Path
 from threading import RLock
@@ -223,8 +224,10 @@ class DemoController:
         session_factory=RetailSession,
         max_sessions=6,
         max_requests=25,
+        access_code="",
     ):
         self.live_enabled = live_enabled
+        self.access_code = access_code
         self.session_factory = session_factory
         self.max_sessions = max_sessions
         self.max_requests = max_requests
@@ -239,7 +242,7 @@ class DemoController:
         if session is not None:
             session.close()
 
-    def submit(self, message, history, session_id):
+    def submit(self, message, history, session_id, access_code=""):
         history = list(history or [])
         message = (message or "").strip()
 
@@ -260,6 +263,16 @@ class DemoController:
             return (
                 message, history, [], "No inference executed.",
                 "Preview mode: live inference is disabled.",
+                session_id,
+            )
+
+        if self.access_code and not compare_digest(
+            (access_code or "").encode("utf-8"),
+            self.access_code.encode("utf-8"),
+        ):
+            return (
+                message, history, [], "Access denied.",
+                "A valid demo access code is required.",
                 session_id,
             )
 
@@ -334,6 +347,21 @@ class DemoController:
         )
 
 
+def resolve_live_config(requested, host, access_code):
+    """Fail closed if a public deployment lacks protection."""
+
+    if not requested:
+        return False
+
+    if host not in {"127.0.0.1", "localhost", "::1"}:
+        return (
+            len(access_code) >= 16
+            and bool(os.getenv("QUBRID_API_KEY"))
+        )
+
+    return True
+
+
 def build_app(live_enabled=None):
 
     if live_enabled is None:
@@ -341,8 +369,22 @@ def build_app(live_enabled=None):
             os.getenv("DEMO_LIVE_ENABLED", "0") == "1"
         )
 
+    access_code = os.getenv("DEMO_ACCESS_CODE", "")
+    host = os.getenv("DEMO_HOST", "127.0.0.1")
+
+    live_enabled = resolve_live_config(
+        live_enabled,
+        host,
+        access_code,
+    )
+
     controller = DemoController(
         live_enabled=live_enabled,
+        access_code=access_code,
+        session_factory=lambda: RetailSession(
+            max_steps=20,
+            max_tools=20,
+        ),
         max_requests=int(
             os.getenv("DEMO_MAX_REQUESTS", "25")
         ),
@@ -391,6 +433,13 @@ def build_app(live_enabled=None):
             f"**{mode}**"
             " - Simulated customer records only. "
             "No real payments or external orders are processed."
+        )
+
+        access_input = gr.Textbox(
+            label="Live demo access code",
+            type="password",
+            placeholder="Enter the code provided by the owner",
+            visible=bool(access_code and live_enabled),
         )
 
         with gr.Tabs():
@@ -532,7 +581,9 @@ interactive demo conversations.
 """
                 )
 
-        inputs = [message, chatbot, session_id]
+        inputs = [
+            message, chatbot, session_id, access_input
+        ]
 
         outputs = [
             message, chatbot, trace,
@@ -565,11 +616,17 @@ interactive demo conversations.
 
 
 if __name__ == "__main__":
+    from loguru import logger
+
+    logger.disable("tau2")
+
+    host = os.getenv("DEMO_HOST", "127.0.0.1")
+
     build_app().launch(
-        server_name="127.0.0.1",
-        server_port=7860,
+        server_name=host,
+        server_port=int(os.getenv("DEMO_PORT", "7860")),
         share=False,
-        inbrowser=True,
+        inbrowser=host == "127.0.0.1",
         theme=gr.themes.Soft(
             primary_hue="teal",
             neutral_hue="slate",
