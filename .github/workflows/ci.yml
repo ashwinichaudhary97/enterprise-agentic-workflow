@@ -1,0 +1,63 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Ruff and offline regression tests
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        shell: pwsh
+
+    env:
+      QUBRID_API_KEY: ci-placeholder
+      QUBRID_BASE_URL: http://127.0.0.1:9/v1
+      QUBRID_MODEL: openai/gpt-oss-120b
+      LANGSMITH_TRACING: "false"
+      LANGCHAIN_TRACING_V2: "false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Configure Python and uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: "0.13.3"
+          python-version: "3.11"
+          require-checksums: true
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --locked --dev
+
+      - name: Set up verified benchmark data
+        run: |
+          New-Item -ItemType Directory -Path runtime -Force | Out-Null
+          git clone --no-checkout https://github.com/amazon-agi/tau2-bench-verified.git runtime/benchmark
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          git -C runtime/benchmark checkout --detach 864350a8971a8f8ee9e7b8472e2edc380a806b0c
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $Data = Join-Path (Get-Location) "runtime/benchmark/data"
+          "TAU2_DATA_DIR=$Data" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Ruff critical-error checks
+        run: uv run --locked ruff check --select E9,F63,F7,F82 agents tests evaluate.py evaluate_recovered.py evaluate_heldout_baseline.py evaluate_heldout_recovered.py
+
+      - name: Pytest offline regression suite
+        run: uv run --locked python -m pytest tests -q --tb=short
