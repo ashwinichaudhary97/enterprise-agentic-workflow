@@ -7,7 +7,6 @@ ENV PYTHONUNBUFFERED=1 \
     LANGSMITH_TRACING=false \
     LANGCHAIN_TRACING_V2=false \
     MPLBACKEND=Agg \
-    HOME=/home/appuser \
     TAU2_DATA_DIR=/opt/tau2-bench/data \
     DEMO_HOST=0.0.0.0 \
     DEMO_PORT=7860 \
@@ -43,6 +42,7 @@ RUN useradd --create-home --uid 1000 appuser \
     && chown appuser:appuser /app/runtime
 
 USER appuser
+ENV HOME=/home/appuser
 
 EXPOSE 7860
 
