@@ -119,17 +119,38 @@ def launch_space(benchmark_directory):
     import gradio as gr
     from app import build_app, CSS
 
-    build_app().launch(
-        server_name="0.0.0.0",
-        server_port=7860,
-        share=False,
-        inbrowser=False,
+    from fastapi import FastAPI
+    import uvicorn
+
+    server = gr.mount_gradio_app(
+        FastAPI(
+            docs_url=None,
+            redoc_url=None,
+            openapi_url=None,
+        ),
+        build_app(),
+        path="/",
         theme=gr.themes.Soft(
             primary_hue="teal",
             neutral_hue="slate",
         ),
         css=CSS,
         footer_links=["gradio"],
+        ssr_mode=False,
+        mcp_server=False,
+        show_error=False,
+    )
+
+    print(
+        "Gradio ASGI application: READY",
+        flush=True,
+    )
+
+    uvicorn.run(
+        server,
+        host="0.0.0.0",
+        port=7860,
+        log_level="warning",
     )
 
 
