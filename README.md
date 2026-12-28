@@ -3,6 +3,13 @@
 </h1>
 
 <p align="center">
+  <a href="https://enterprise-agentic-workflow.streamlit.app/">
+    <img src="https://img.shields.io/badge/Live_Demo-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Live application">
+  </a>
+</p>
+
+
+<p align="center">
   <strong>Stateful, self-correcting AI agents for autonomous business operations</strong>
 </p>
 
@@ -34,6 +41,31 @@ and recovers from failures in a simulated retail environment.
 
 The system combines LLM reasoning with deterministic business-policy
 checks, execution verification and persistent workflow state.
+
+## &#127760; Live Application
+
+**[Launch the live application](https://enterprise-agentic-workflow.streamlit.app/)**
+
+The hosted Streamlit application exposes the evaluated
+agent through an interactive retail sandbox, execution
+monitor, benchmark dashboard and architecture overview.
+
+Public visitors can explore benchmark results.
+Live inference is protected by an access code.
+
+### Hosted verification
+
+| Metric | Observed value |
+|:---|---:|
+| Last request latency | 4.37 s |
+| Recorded agent turns | 7 |
+| Recorded tool calls | 6 |
+| Recorded tool errors | 0 |
+
+These observations are from a hosted order-lookup smoke
+test, not an aggregate benchmark latency measurement.
+
+All business operations use simulated customer records.
 
 ## &#128202; Benchmark Results
 
@@ -93,6 +125,10 @@ the actual business operations.*
 ```text
 enterprise-agentic-workflow/
 |-- agents/          # Agent orchestration and execution safeguards
+|-- demo/            # Isolated application sessions
+|-- streamlit_demo/  # Hosted portfolio interface
+|-- deploy/          # Deployment configurations
+|-- app.py           # Gradio application
 |-- benchmark/       # Frozen evaluation split manifest
 |-- docs/            # Evaluation methodology
 |-- results/         # Published benchmark summaries
