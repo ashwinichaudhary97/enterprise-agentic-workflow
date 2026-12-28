@@ -5,10 +5,89 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from loguru import logger
+import sys
+import tempfile
 
 REVISION = "864350a8971a8f8ee9e7b8472e2edc380a806b0c"
 UPSTREAM = "https://github.com/amazon-agi/tau2-bench-verified.git"
+
+
+def enter_locked_runtime():
+    """Keep the application independent of SDK dependency extras."""
+
+    if os.environ.get("DEMO_LOCKED_RUNTIME") == "1":
+        return
+
+    project = Path(__file__).resolve().parent
+
+    if not (project / "uv.lock").is_file():
+        project = project.parent
+
+    if not (project / "uv.lock").is_file():
+        raise RuntimeError("Application lockfile missing.")
+
+    runtime = (
+        Path(tempfile.gettempdir())
+        / "enterprise_agentic_locked_runtime"
+    )
+
+    environment = os.environ.copy()
+
+    environment.update({
+        "UV_PROJECT_ENVIRONMENT": str(runtime),
+        "UV_PYTHON_DOWNLOADS": "never",
+        "UV_LINK_MODE": "copy",
+        "UV_NO_PROGRESS": "1",
+    })
+
+    print(
+        "Installing isolated locked application dependencies...",
+        flush=True,
+    )
+
+    subprocess.run(
+        [
+            sys.executable,
+            "-m", "uv",
+            "sync",
+            "--locked",
+            "--no-dev",
+            "--no-install-project",
+            "--python", sys.executable,
+            "--project", str(project),
+        ],
+        cwd=project,
+        env=environment,
+        check=True,
+        timeout=1200,
+    )
+
+    executable = (
+        runtime / "Scripts" / "python.exe"
+        if os.name == "nt"
+        else runtime / "bin" / "python"
+    )
+
+    if not executable.is_file():
+        raise RuntimeError(
+            "Isolated Python executable missing."
+        )
+
+    environment["DEMO_LOCKED_RUNTIME"] = "1"
+
+    print(
+        "Locked application environment: READY",
+        flush=True,
+    )
+
+    os.execve(
+        str(executable),
+        [
+            str(executable),
+            str(Path(__file__).resolve()),
+        ],
+        environment,
+    )
 
 
 def launch_space(benchmark_directory):
@@ -34,6 +113,7 @@ def launch_space(benchmark_directory):
     for key, value in defaults.items():
         os.environ.setdefault(key, value)
 
+    from loguru import logger
     logger.disable("tau2")
 
     import gradio as gr
@@ -54,6 +134,7 @@ def launch_space(benchmark_directory):
 
 
 def main():
+    enter_locked_runtime()
 
     with TemporaryDirectory(
         prefix="verified_benchmark_"
