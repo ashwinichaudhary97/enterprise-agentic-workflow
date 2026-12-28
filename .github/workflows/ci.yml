@@ -57,7 +57,7 @@ jobs:
           "TAU2_DATA_DIR=$Data" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Ruff critical-error checks
-        run: uv run --locked ruff check --select E9,F63,F7,F82 agents tests evaluate.py evaluate_recovered.py evaluate_heldout_baseline.py evaluate_heldout_recovered.py
+        run: uv run --locked ruff check --select E9,F63,F7,F82 agents demo tests evaluate.py evaluate_recovered.py evaluate_heldout_baseline.py evaluate_heldout_recovered.py
 
       - name: Pytest offline regression suite
         run: uv run --locked python -m pytest tests -q --tb=short

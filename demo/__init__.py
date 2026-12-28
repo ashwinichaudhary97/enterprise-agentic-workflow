@@ -1,0 +1,1 @@
+"""Interactive retail workflow demonstration."""
