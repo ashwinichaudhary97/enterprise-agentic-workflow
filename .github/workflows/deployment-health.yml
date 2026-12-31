@@ -1,0 +1,110 @@
+name: Deployment Health
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deployment-health
+  cancel-in-progress: false
+
+jobs:
+  health:
+    name: Verify Streamlit deployment
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+
+    steps:
+      - name: Configure Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install browser testing dependencies
+        shell: pwsh
+        run: |
+          python -m pip install playwright==1.56.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          python -m playwright install --with-deps chromium
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify public application
+        shell: python
+        run: |
+          import re
+          import time
+          from playwright.sync_api import sync_playwright, Error
+
+          URL = "https://enterprise-agentic-workflow.streamlit.app/"
+          TITLE = "Enterprise Agentic Workflow Automation"
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+
+              try:
+                  page = browser.new_page()
+
+                  page.goto(
+                      URL,
+                      wait_until="domcontentloaded",
+                      timeout=60000,
+                  )
+
+                  deadline = time.monotonic() + 180
+                  wake_clicked = False
+
+                  while time.monotonic() < deadline:
+                      for frame in page.frames:
+                          try:
+                              heading = frame.get_by_role(
+                                  "heading",
+                                  name=TITLE,
+                                  exact=True,
+                              )
+
+                              metric = frame.get_by_text(
+                                  "Final agent success",
+                                  exact=True,
+                              )
+
+                              if (
+                                  heading.first.is_visible()
+                                  and metric.first.is_visible()
+                              ):
+                                  print("Application interface: AVAILABLE")
+                                  print("Benchmark dashboard: VERIFIED")
+                                  print("Paid inference calls: 0")
+                                  raise SystemExit(0)
+
+                              wake = frame.get_by_role(
+                                  "button",
+                                  name=re.compile(
+                                      r"yes,.*get this app back up",
+                                      re.IGNORECASE,
+                                  ),
+                              )
+
+                              if (
+                                  not wake_clicked
+                                  and wake.first.is_visible()
+                              ):
+                                  wake.first.click(timeout=10000)
+                                  wake_clicked = True
+                                  print("Wake-up requested.")
+
+                          except Error:
+                              continue
+
+                      time.sleep(3)
+
+                  raise RuntimeError(
+                      "Application did not become available within timeout."
+                  )
+
+              finally:
+                  browser.close()
